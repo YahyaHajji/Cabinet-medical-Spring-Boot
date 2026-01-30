@@ -1,0 +1,41 @@
+# Spring Boot 4.1 & Java 21 Best Practices
+
+## Core Principles
+
+- **Java Version**: Use Java 21 LTS features (Records, Pattern Matching, Virtual Threads).
+- **Spring Boot Version**: 4.1.0 (Bleeding Edge).
+- **Architecture**: Domain-Driven Design (DDD) lite. `Web` -> `Service` -> `Data`.
+
+## Modern Spring Boot 4.x Features (STRICT ENFORCEMENT)
+
+- **HTTP Clients**: DO NOT use `RestTemplate` or manually configure `WebClient`. Use the new **Declarative HTTP Interfaces** (`@HttpExchange`) for external API calls.
+- **API Versioning**: Use the new built-in Spring Boot 4 API versioning strategies instead of manual URL prefixes where possible.
+- **Virtual Threads**: Assume `spring.threads.virtual.enabled=true` is set. Avoid reactive constructs (`Mono`/`Flux`) unless strictly necessary; prefer blocking style on Virtual Threads.
+
+## Code Style & Syntax
+
+- **DTOs**: Always use Java **Records** for Data Transfer Objects.
+- **Dependency Injection**: Always use **Constructor Injection**. Use `@RequiredArgsConstructor` (Lombok) to keep code clean.
+- **Null Safety**: Use JSpecify annotations (`@Nullable`, `@NonNull`) if strict null-safety is needed, as Spring 4 enforces this more strictly.
+- **Observability**: Use Micrometer `@Observation` or `@Timed` annotations rather than manual logging for performance tracking.
+
+## Database & Persistence
+
+- **Spring Data**: Use `ListCrudRepository` instead of `CrudRepository` to avoid casting `Iterable` to `List`.
+- **Transactions**: Use `@Transactional(readOnly = true)` on Service read methods for performance.
+
+## Testing (JUnit 5)
+
+- **Testcontainers**: Use the `@ServiceConnection` annotation for strict Docker integration (no manual dynamic property sources).
+- **Mocking**: Use `@ExtendWith(MockitoExtension.class)` for unit tests.
+- **Slicing**: Use `@WebMvcTest` for controllers and `@DataJpaTest` for repositories.
+
+## Standard Controller Template
+
+- Return `ResponseEntity<DTO>`.
+- Use `ProblemDetail` (RFC 7807) for error responses (native in Spring Boot 3+ and 4).
+
+## Example "Smart" Prompts for Cursor
+
+- "Create a declarative client for the Stripe API using @HttpExchange."
+- "Refactor this Controller to use Spring 4 API Versioning."

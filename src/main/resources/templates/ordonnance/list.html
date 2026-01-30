@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Ordonnances - Cabinet Médical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <!-- Toast Notifications -->
+    <div th:replace="~{fragments/toast :: toast-container}"></div>
+    
+    <!-- Main Content -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-3xl font-bold text-gray-900">📄 Gestion des Ordonnances</h1>
+                <a th:href="@{/ordonnances/add}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Ajouter une ordonnance
+                </a>
+            </div>
+        </div>
+
+        <!-- Ordonnances Table -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="overflow-x-auto -mx-4 sm:mx-0">
+                <div class="inline-block min-w-full align-middle">
+                    <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Description</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Consultation</th>
+                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr th:each="o : ${ordonnances}" class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${o.dateOrdonnance}"></td>
+                            <td class="px-6 py-4 text-sm text-gray-700">
+                                <div class="max-w-md truncate" th:text="${o.description}"></div>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-600">
+                                <div th:text="${#temporals.format(o.consultation.dateConsultation, 'dd-MM-yyyy HH:mm') + ' - Dr ' + o.consultation.medecin.username}"></div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                <a 
+                                    th:href="@{'/ordonnances/delete/' + ${o.id}}"
+                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette ordonnance ?')"
+                                    class="text-red-600 hover:text-red-900 transition">
+                                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ordonnances)}">
+                            <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                <div class="text-4xl mb-2">📭</div>
+                                <p class="text-lg">Aucune ordonnance trouvée</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="mt-6">
+            <a th:href="@{/consultations}" class="text-blue-600 hover:text-blue-800 font-medium flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Retour aux consultations
+            </a>
+        </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-sm">
+                <p>&copy; 2024 Cabinet Médical. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

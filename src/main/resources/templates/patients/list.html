@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Patients - Cabinet Médical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+    
+    <!-- Toast Notifications -->
+    <div th:replace="~{fragments/toast :: toast-container}"></div>
+    
+    <!-- Main Content (flex-grow to push footer down) -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-3xl font-bold text-gray-900">👥 Gestion des Patients</h1>
+                <a th:href="@{/patients/new}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Ajouter un patient
+                </a>
+            </div>
+
+            <!-- Search Form -->
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">🔍 Rechercher un patient</h3>
+                <form th:action="@{/patients}" method="get" class="flex gap-4">
+                    <input 
+                        type="text" 
+                        name="search" 
+                        th:value="${search}" 
+                        placeholder="Nom du patient..." 
+                        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <button 
+                        type="submit" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition shadow hover:shadow-lg">
+                        Rechercher
+                    </button>
+                    <a 
+                        th:href="@{/patients}" 
+                        class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-medium transition shadow hover:shadow-lg flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Réinitialiser
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Patients Table -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="overflow-x-auto -mx-4 sm:mx-0">
+                <div class="inline-block min-w-full align-middle">
+                    <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Nom</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Prénom</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Date de naissance</th>
+                            <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Téléphone</th>
+                            <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr th:each="p : ${patients}" class="hover:bg-gray-50 transition">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" th:text="${p.nom}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700" th:text="${p.prenom}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${p.email}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${p.dateNaissance}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600" th:text="${p.telephone}"></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                <a 
+                                    th:href="@{/patients/edit/{id}(id=${p.id})}" 
+                                    class="text-blue-600 hover:text-blue-900 mr-4 transition">
+                                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
+                                </a>
+                                <a 
+                                    th:href="@{/patients/delete/{id}(id=${p.id})}"
+                                    onclick="return confirmDelete('Êtes-vous sûr de vouloir supprimer le patient ' + this.getAttribute('data-name') + ' ? Cette action est irréversible.');"
+                                    th:data-name="${p.prenom + ' ' + p.nom}"
+                                    class="text-red-600 hover:text-red-900 transition">
+                                    <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(patients)}">
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                <div class="text-4xl mb-2">📭</div>
+                                <p class="text-lg">Aucun patient trouvé</p>
+                                <p class="text-sm mt-2" th:if="${search}">Essayez une autre recherche</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${!isSearch and totalPages > 1}" class="mt-6 flex items-center justify-between bg-white px-4 py-3 rounded-lg shadow">
+            <div class="flex-1 flex justify-between sm:hidden">
+                <a th:href="@{/patients(page=${currentPage > 0 ? currentPage - 1 : 0}, size=${pageSize})}"
+                   th:if="${currentPage > 0}"
+                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Précédent
+                </a>
+                <a th:href="@{/patients(page=${currentPage < totalPages - 1 ? currentPage + 1 : currentPage}, size=${pageSize})}"
+                   th:if="${currentPage < totalPages - 1}"
+                   class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Suivant
+                </a>
+            </div>
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                <div>
+                    <p class="text-sm text-gray-700">
+                        Affichage de
+                        <span class="font-medium" th:text="${currentPage * pageSize + 1}">1</span>
+                        à
+                        <span class="font-medium" th:text="${currentPage * pageSize + #lists.size(patients)}">10</span>
+                        sur
+                        <span class="font-medium" th:text="${totalItems}">100</span>
+                        résultats
+                    </p>
+                </div>
+                <div>
+                    <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        <a th:href="@{/patients(page=${currentPage > 0 ? currentPage - 1 : 0}, size=${pageSize})}"
+                           th:class="${currentPage == 0 ? 'pointer-events-none opacity-50' : ''}"
+                           class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <span class="sr-only">Précédent</span>
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </a>
+                        <a th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                           th:href="@{/patients(page=${i}, size=${pageSize})}"
+                           th:class="${i == currentPage ? 'z-10 bg-blue-50 border-blue-500 text-blue-600' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'} + ' relative inline-flex items-center px-4 py-2 border text-sm font-medium'"
+                           th:text="${i + 1}">1</a>
+                        <a th:href="@{/patients(page=${currentPage < totalPages - 1 ? currentPage + 1 : currentPage}, size=${pageSize})}"
+                           th:class="${currentPage == totalPages - 1 ? 'pointer-events-none opacity-50' : ''}"
+                           class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <span class="sr-only">Suivant</span>
+                            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+        </div>
+    </main>
+    
+    <!-- Footer  -->
+    <footer class="bg-gray-800 text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-sm">
+                <p>&copy; 2024 Cabinet Médical. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function confirmDelete(message) {
+            return confirm(message || 'Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.');
+        }
+    </script>
+</body>
+</html>

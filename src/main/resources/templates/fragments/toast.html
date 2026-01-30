@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!-- Toast Notification Fragment -->
+    <div th:fragment="toast-container" 
+         th:if="${(successMessage != null and !#strings.isEmpty(successMessage)) or 
+                  (errorMessage != null and !#strings.isEmpty(errorMessage)) or 
+                  (infoMessage != null and !#strings.isEmpty(infoMessage))}"
+         class="fixed top-4 right-4 z-50 space-y-2" 
+         id="toast-container">
+        <!-- Success Toast -->
+        <div th:if="${successMessage != null and !#strings.isEmpty(successMessage)}" 
+             id="success-toast"
+             class="bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 min-w-[300px] animate-slide-in">
+            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="flex-1">
+                <p class="font-semibold">Succès</p>
+                <p class="text-sm" th:text="${successMessage}"></p>
+            </div>
+            <button onclick="closeToast('success-toast')" class="text-white hover:text-gray-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Error Toast -->
+        <div th:if="${errorMessage != null and !#strings.isEmpty(errorMessage)}" 
+             id="error-toast"
+             class="bg-red-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 min-w-[300px] animate-slide-in">
+            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="flex-1">
+                <p class="font-semibold">Erreur</p>
+                <p class="text-sm" th:text="${errorMessage}"></p>
+            </div>
+            <button onclick="closeToast('error-toast')" class="text-white hover:text-gray-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Info Toast -->
+        <div th:if="${infoMessage != null and !#strings.isEmpty(infoMessage)}" 
+             id="info-toast"
+             class="bg-blue-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center space-x-3 min-w-[300px] animate-slide-in">
+            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="flex-1">
+                <p class="font-semibold">Information</p>
+                <p class="text-sm" th:text="${infoMessage}"></p>
+            </div>
+            <button onclick="closeToast('info-toast')" class="text-white hover:text-gray-200">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <style>
+        @keyframes slide-in {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slide-out {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        .animate-slide-in {
+            animation: slide-in 0.3s ease-out;
+        }
+        .animate-slide-out {
+            animation: slide-out 0.3s ease-out;
+        }
+    </style>
+
+    <script>
+        function closeToast(toastId) {
+    const toast = document.getElementById(toastId);
+    if (toast) {
+        toast.classList.remove('animate-slide-in');
+        toast.classList.add('animate-slide-out');
+        toast.addEventListener('animationend', () => toast.remove(), { once: true });
+    }
+}
+
+        // Auto-close toasts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const toasts = document.querySelectorAll('[id$="-toast"]');
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        closeToast(toast.id);
+                    }
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

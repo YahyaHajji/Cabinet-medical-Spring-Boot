@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? title + ' - Cabinet Médical' : 'Cabinet Médical'}">Cabinet Médical</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-2xl font-bold flex items-center">
+                        <span class="mr-2">🏥</span>
+                        Cabinet Médical
+                    </h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Liens de navigation -->
+                    <a th:href="@{/}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                        Accueil
+                    </a>
+                    
+                    <!-- Liens pour tous les utilisateurs authentifiés -->
+                    <span sec:authorize="isAuthenticated()">
+                        <a th:href="@{/patients}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                            Patients
+                        </a>
+                        <a th:href="@{/rendezvous}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                            Rendez-vous
+                        </a>
+                        <a th:href="@{/consultations}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                            Consultations
+                        </a>
+                    </span>
+                    
+                    <!-- Liens spécifiques par rôle -->
+                    <span sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/admin}" class="px-3 py-2 rounded-md text-sm font-medium bg-blue-500 hover:bg-blue-400 transition">
+                            Administration
+                        </a>
+                    </span>
+                    
+                    <span sec:authorize="hasAnyRole('MEDECIN', 'ADMIN')">
+                        <a th:href="@{/medecin}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                            Espace Médecin
+                        </a>
+                    </span>
+                    
+                    <span sec:authorize="hasAnyRole('SECRETAIRE', 'ADMIN')">
+                        <a th:href="@{/secretaire}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition">
+                            Espace Secrétaire
+                        </a>
+                    </span>
+                    
+                    <!-- Informations utilisateur et logout -->
+                    <div class="flex items-center space-x-3" sec:authorize="isAuthenticated()">
+                        <div class="text-sm">
+                            <span class="font-semibold" sec:authentication="name"></span>
+                            <span class="text-blue-200 text-xs ml-2" sec:authentication="authorities"></span>
+                        </div>
+                        <form th:action="@{/logout}" method="post" class="inline">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" 
+                                    class="px-4 py-2 bg-red-500 hover:bg-red-600 rounded-md text-sm font-medium transition text-white">
+                                Déconnexion
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Login si non authentifié -->
+                    <span sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/login}" class="px-4 py-2 bg-green-500 hover:bg-green-600 rounded-md text-sm font-medium transition">
+                            Connexion
+                        </a>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages d'alerte -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <!-- Message d'erreur -->
+        <div th:if="${param.error}" class="mb-4">
+            <div class="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded shadow" role="alert">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">
+                            <span th:if="${param.error[0] == 'unauthorized'}">Accès non autorisé. Veuillez vous connecter.</span>
+                            <span th:if="${param.error[0] == 'forbidden'}">Vous n'avez pas les permissions nécessaires.</span>
+                            <span th:if="${param.error[0] != 'unauthorized' && param.error[0] != 'forbidden'}">Erreur d'authentification.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Message de succès -->
+        <div th:if="${param.logout}" class="mb-4">
+            <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded shadow" role="alert">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">Vous avez été déconnecté avec succès.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div th:replace="${content}">
+            <!-- Le contenu sera remplacé par les pages qui utilisent ce layout -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="text-center text-sm">
+                <p>&copy; 2024 Cabinet Médical. Tous droits réservés.</p>
+                <p class="mt-2 text-gray-400">Système de gestion médicale - Spring Boot 4.1 & Java 21</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
